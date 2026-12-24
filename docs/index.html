@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Полёт по de_m9co</title>
-<meta name="claude:search" content="Трёхмерный просмотр карты de_m9co для Counter-Strike 1.6 (2006) в браузере. Можно свободно летать сквозь стены клавишами WASD и мышью или пальцами на телефоне, прыгать к зонам A и B и точкам появления команд. Песчаный город в духе de_dust, освещение из собранной карты. 3D map viewer, noclip, fly-through.">
+<meta name="claude:search" content="Трёхмерный просмотр карты de_m9co для Counter-Strike 1.6 (2006) в браузере. Можно свободно летать сквозь стены клавишами WASD и мышью или пальцами на телефоне, прыгать к зонам A и B и точкам появления команд. Песчаный город в духе de_dust, освещение из собранной карты. Интерфейс на русском и английском. 3D map viewer, noclip, fly-through, English and Russian interface.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Russo+One&display=swap">
 <style>
@@ -28,26 +28,47 @@ button:hover{background:#fff0c9}button:focus-visible,canvas:focus-visible{outlin
 <canvas id="c" tabindex="0" aria-label="Трёхмерный вид карты de_m9co"></canvas>
 <div id="tags"></div><div id="aim"></div>
 <header><h1>de_m9co</h1>
-<p>Карта для Counter-Strike 1.6, декабрь 2006.</p>
-<p class="mouse"><b>WASD</b> лететь, <b>мышь</b> смотреть, <b>E</b> и <b>Q</b> вверх и вниз, <b>Shift</b> быстрее, <b>колесо</b> скорость.</p>
-<p id="hint" role="status" hidden>Браузер не дал захватить мышь. Чтобы смотреть, тяните карту с зажатой кнопкой.</p>
-<p class="finger">Левый палец летит, правый смотрит.</p></header>
+<p data-t="about">Карта для Counter-Strike 1.6, декабрь 2006.</p>
+<p class="mouse" data-t="mouse"><b>WASD</b> лететь, <b>мышь</b> смотреть, <b>E</b> и <b>Q</b> вверх и вниз, <b>Shift</b> быстрее, <b>колесо</b> скорость.</p>
+<p id="hint" role="status" hidden data-t="hint">Браузер не дал захватить мышь. Чтобы смотреть, тяните карту с зажатой кнопкой.</p>
+<p class="finger" data-t="finger">Левый палец летит, правый смотрит.</p></header>
 <nav id="nav"></nav>
-<div id="esc">Esc, чтобы выйти из полёта</div>
-<div id="msg" role="status">Загружаю карту…</div>
+<div id="esc" data-t="esc">Esc, чтобы выйти из полёта</div>
+<div id="msg" role="status" data-t="wait">Загружаю карту…</div>
 <script>
 {
 const $=i=>document.getElementById(i),c=$('c'),msg=$('msg'),R=Math.PI/180;
-const views=[['Сверху',[448,347,2350],90,-89],['Город',[-420,-1050,520],52,-32],['Спецназ',[70,1240,-330],8,-6],['Террористы',[650,-470,-330],160,-6],['Зона A',[60,680,-330],165,-9],['Зона B',[1060,1010,-150],62,-12],['Каньон',[1190,120,-420],85,-14]];
-const tags=[['A',[-288,768,-390],'var(--red)'],['B',[1248,1424,-180],'var(--red)'],['Спецназ',[349,1350,-370],'var(--ct)'],['Террористы',[330,-370,-370],'var(--t)']];
+// тексты: b внутри строк нужен для клавиш, остальное обычный текст
+const texts={
+ru:{title:'Полёт по de_m9co',canvas:'Трёхмерный вид карты de_m9co',about:'Карта для Counter-Strike 1.6, декабрь 2006.',
+  mouse:'<b>WASD</b> лететь, <b>мышь</b> смотреть, <b>E</b> и <b>Q</b> вверх и вниз, <b>Shift</b> быстрее, <b>колесо</b> скорость.',
+  finger:'Левый палец летит, правый смотрит.',hint:'Браузер не дал захватить мышь. Чтобы смотреть, тяните карту с зажатой кнопкой.',esc:'Esc, чтобы выйти из полёта',
+  wait:'Загружаю карту…',nogl:'Браузер не поддерживает WebGL, поэтому показать карту не получится.',nofile:'Карта не загрузилась. Обновите страницу.',lost:'Видеокарта сбросила картинку. Обновите страницу.',
+  go:'Лететь',top:'Сверху',city:'Город',ct:'Спецназ',t:'Террористы',a:'Зона A',b:'Зона B',canyon:'Каньон'},
+en:{title:'Fly through de_m9co',canvas:'3D view of the de_m9co map',about:'A Counter-Strike 1.6 map, December 2006.',
+  mouse:'<b>WASD</b> to fly, <b>mouse</b> to look, <b>E</b> and <b>Q</b> for up and down, <b>Shift</b> to go faster, <b>wheel</b> to change speed.',
+  finger:'Left thumb flies, right thumb looks.',hint:'The browser did not capture the mouse. Hold a mouse button and drag to look around.',esc:'Press Esc to stop flying',
+  wait:'Loading the map…',nogl:'This browser does not support WebGL, so the map cannot be shown.',nofile:'The map did not load. Reload the page.',lost:'The graphics card dropped the picture. Reload the page.',
+  go:'Fly',top:'Top view',city:'Town',ct:'Counter-Terrorists',t:'Terrorists',a:'Site A',b:'Site B',canyon:'Canyon'}};
+const views=[['top',[448,347,2350],90,-89],['city',[-420,-1050,520],52,-32],['ct',[70,1240,-330],8,-6],['t',[650,-470,-330],160,-6],['a',[60,680,-330],165,-9],['b',[1060,1010,-150],62,-12],['canyon',[1190,120,-420],85,-14]];
+const tags=[['A',[-288,768,-390],'var(--red)'],['B',[1248,1424,-180],'var(--red)'],['ct',[349,1350,-370],'var(--ct)'],['t',[330,-370,-370],'var(--t)']];
 let pos=[...views[1][1]],yaw=52,pitch=-32,speed=520,tween=null,vel=[0,0,0];
 const keys=new Set(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const touchy=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('touch',touchy);
 
-const tagEls=tags.map(([t,,k])=>{const b=document.createElement('b');b.textContent=t;b.style.background=k;b.hidden=true;$('tags').append(b);return b});
-$('nav').innerHTML=(touchy?'':'<button id="go">Лететь</button>')+views.map((v,i)=>`<button data-v="${i}">${v[0]}</button>`).join('');
+const tagEls=tags.map(([t,,k])=>{const b=document.createElement('b');b.textContent=t;if(texts.ru[t])b.dataset.t=t;b.style.background=k;b.hidden=true;$('tags').append(b);return b});
+$('nav').innerHTML=(touchy?'':'<button id="go" data-t="go"></button>')+views.map((v,i)=>`<button data-v="${i}" data-t="${v[0]}"></button>`).join('')+'<button id="lang"></button>';
+// язык: #en или #ru в адресе, затем прошлый выбор, затем язык браузера
+let lang;const say=k=>{msg.dataset.t=k;msg.textContent=texts[lang][k];msg.style.display=''};
+function setLang(l){lang=l;const x=texts[l],o=l==='ru'?'en':'ru';document.documentElement.lang=l;document.title=x.title;c.setAttribute('aria-label',x.canvas);
+  for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=x[e.dataset.t];
+  $('lang').textContent=o==='en'?'English':'Русский';$('lang').lang=o}
+const fromHash=()=>/^#(ru|en)$/.exec(location.hash)?.[1];let kept;try{kept=localStorage.getItem('lang')}catch{}
+setLang(fromHash()||(texts[kept]?kept:/^(ru|uk|be|kk)/i.test(navigator.language)?'ru':'en'));
+addEventListener('hashchange',()=>{const l=fromHash();if(l)setLang(l)});
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='go'){grab();return}
+  if(b.id==='lang'){setLang(lang==='ru'?'en':'ru');try{localStorage.setItem('lang',lang)}catch{}if(fromHash())history.replaceState(null,'','#'+lang);return}
   const v=views[b.dataset.v],to=((v[2]-yaw+540)%360+360)%360-180;
   tween={t:calm?1:0,p0:[...pos],y0:yaw,a0:pitch,p1:v[1],dy:to,a1:v[3]};c.focus({preventScroll:true})};
 const refused=()=>{$('hint').hidden=false};
@@ -105,9 +126,9 @@ function matrix({f,r,u}){const d=(a)=>-(a[0]*pos[0]+a[1]*pos[1]+a[2]*pos[2]),as=
   return mul([t/as,0,0,0,0,t,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0],v)}
 
 async function load(){
-  if(!gl)throw Error('Браузер не поддерживает WebGL, поэтому показать карту не получится.');
-  const [data,img]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw Error('Не загрузился файл map.json.');return r.json()}),
-    new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('Не загрузился файл light.png.'));i.src='light.png'})]);
+  if(!gl)throw Error('nogl');
+  const [data,img]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw Error('nofile');return r.json()}),
+    new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('nofile'));i.src='light.png'})]);
   const [[,V],[,T],[,I],[,[W,H]],...faces]=data,buf=[],runs=[];
   // строка грани: texinfo, место в атласе света x y, начало сетки света s t, стекло, вершины
   for(const [ti,x,y,a,b,glass,vs] of faces){const q=I[ti],tx=q[8],[,w,h]=T[tx];let run=runs.at(-1);
@@ -130,7 +151,7 @@ async function load(){
   gl.enable(gl.DEPTH_TEST);gl.frontFace(gl.CW);gl.clearColor(.61,.765,.863,1);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   draw=()=>{gl.viewport(0,0,c.width,c.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(um,false,mvp);
     for(const r of runs){(r.glass?gl.disable:gl.enable).call(gl,gl.CULL_FACE);(r.glass?gl.enable:gl.disable).call(gl,gl.BLEND);gl.depthMask(!r.glass);gl.uniform1f(ug,r.glass);gl.bindTexture(gl.TEXTURE_2D,mats[r.tx]);gl.drawArrays(gl.TRIANGLES,r.at,r.n)}gl.depthMask(true)};
-  msg.hidden=true;msg.style.display='none'}
+  msg.style.display='none'}
 
 let last=0,seen='';
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -143,10 +164,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
     tags.forEach(([,p],i)=>{const m=mvp,x=m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],y=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],q=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15],b=tagEls[i];
       b.hidden=q<60;if(q>=60)b.style.transform=`translate(${(x/q*.5+.5)*c.clientWidth}px,${(.5-y/q*.5)*c.clientHeight}px) translate(-50%,-50%)`})}
   requestAnimationFrame(frame)}
-c.addEventListener('webglcontextlost',e=>{e.preventDefault();draw=null;msg.style.display='';msg.hidden=false;msg.textContent='Видеокарта сбросила картинку. Обновите страницу.'});
+c.addEventListener('webglcontextlost',e=>{e.preventDefault();draw=null;say('lost')});
 
 function start(s){if(s?.pos?.length===3){pos=s.pos;yaw=+s.yaw;pitch=+s.pitch}
-  load().catch(e=>{msg.textContent=e.message});requestAnimationFrame(frame)}
+  load().catch(e=>{console.error(e);say(texts.ru[e.message]?e.message:'nofile')});requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pos,yaw,pitch}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script></body></html>
