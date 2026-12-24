@@ -30,6 +30,7 @@ button:hover{background:#fff0c9}button:focus-visible,canvas:focus-visible{outlin
 <header><h1>de_m9co</h1>
 <p>Карта для Counter-Strike 1.6, декабрь 2006.</p>
 <p class="mouse"><b>WASD</b> лететь, <b>мышь</b> смотреть, <b>E</b> и <b>Q</b> вверх и вниз, <b>Shift</b> быстрее, <b>колесо</b> скорость.</p>
+<p id="hint" role="status" hidden>Браузер не дал захватить мышь. Чтобы смотреть, тяните карту с зажатой кнопкой.</p>
 <p class="finger">Левый палец летит, правый смотрит.</p></header>
 <nav id="nav"></nav>
 <div id="esc">Esc, чтобы выйти из полёта</div>
@@ -49,8 +50,10 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='go'){grab();return}
   const v=views[b.dataset.v],to=((v[2]-yaw+540)%360+360)%360-180;
   tween={t:calm?1:0,p0:[...pos],y0:yaw,a0:pitch,p1:v[1],dy:to,a1:v[3]};c.focus({preventScroll:true})};
-function grab(){c.focus({preventScroll:true});try{const p=c.requestPointerLock();p?.catch?.(()=>{})}catch{}}
-document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('fly',document.pointerLockElement===c);keys.clear()});
+const refused=()=>{$('hint').hidden=false};
+function grab(){c.focus({preventScroll:true});try{const p=c.requestPointerLock();p?.catch?.(refused)}catch{refused()}}
+document.addEventListener('pointerlockerror',refused);
+document.addEventListener('pointerlockchange',()=>{document.body.classList.toggle('fly',document.pointerLockElement===c);$('hint').hidden=true;keys.clear()});
 
 // управление: коды клавиш не зависят от раскладки
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;
