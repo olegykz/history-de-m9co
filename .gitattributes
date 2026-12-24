@@ -1,0 +1,7 @@
+# .map и .vmf текстовые, чистый ASCII с CRLF. .rmf двоичные.
+*.map  text eol=crlf
+*.vmf  text eol=crlf
+*.rmf  binary
+*.png  binary
+*.svg  text eol=lf
+*.md   text eol=lf
